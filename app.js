@@ -1,6 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+let currentWord = null; // mot affiché sur la carte (mode libre ou session)
 
 // ---------- Audio (synthèse vocale chinoise) ----------
 function speak(text) {
@@ -104,8 +105,6 @@ buildDeck();
 // ---------- Session d'apprentissage (batch de 50, cartes ratées à revoir) ----------
 const SESSION_SIZE = 50;
 let session = null; // { queue, known, review, round, total, seen }
-
-let currentWord = null;
 
 function showCard(word) {
   currentWord = word;
