@@ -62,6 +62,7 @@ function buildDeck() {
 function renderCard() {
   if (!deck.length) return;
   const w = deck[cardIdx];
+  currentWord = w;
   $("card").classList.remove("flipped");
   $("card-hanzi").textContent = w.h;
   $("card-hanzi-back").textContent = w.h;
@@ -72,11 +73,11 @@ function renderCard() {
 
 $("card-speak").addEventListener("click", (e) => {
   e.stopPropagation();
-  speak(deck[cardIdx] && deck[cardIdx].h);
+  speak(currentWord && currentWord.h);
 });
 $("card-speak-back").addEventListener("click", (e) => {
   e.stopPropagation();
-  speak(deck[cardIdx] && deck[cardIdx].h);
+  speak(currentWord && currentWord.h);
 });
 
 $("card").addEventListener("click", () => $("card").classList.toggle("flipped"));
@@ -94,8 +95,117 @@ $("shuffle-btn").addEventListener("click", () => {
   cardIdx = 0;
   renderCard();
 });
-$("chapter-select").addEventListener("change", buildDeck);
+$("chapter-select").addEventListener("change", () => {
+  if (session) quitSession();
+  buildDeck();
+});
 buildDeck();
+
+// ---------- Session d'apprentissage (batch de 50, cartes ratées à revoir) ----------
+const SESSION_SIZE = 50;
+let session = null; // { queue, known, review, round, total, seen }
+
+let currentWord = null;
+
+function showCard(word) {
+  currentWord = word;
+  const c = $("card");
+  c.classList.remove("flipped");
+  $("card-hanzi").textContent = word.h;
+  $("card-hanzi-back").textContent = word.h;
+  $("card-pinyin").textContent = word.p;
+  $("card-translation").textContent = word.f;
+}
+
+function updateSessionStats() {
+  const s = session;
+  $("session-stats").textContent =
+    "🎯 Manche " + s.round + " — Reste : " + s.queue.length +
+    " | ✓ Acquises : " + s.known.length +
+    " | ✗ À revoir : " + s.review.length +
+    " (sur " + s.total + " cartes)";
+}
+
+function startSession() {
+  const pool = shuffle(wordsFor($("chapter-select").value));
+  if (!pool.length) return;
+  session = {
+    queue: pool.slice(0, SESSION_SIZE),
+    known: [],
+    review: [],
+    round: 1,
+    total: Math.min(pool.length, SESSION_SIZE),
+    seen: 0
+  };
+  $("session-bar").classList.remove("hidden");
+  $("session-result").classList.add("hidden");
+  document.querySelectorAll(".free-only").forEach((el) => el.classList.add("hidden"));
+  $("rate-buttons").classList.remove("hidden");
+  updateSessionStats();
+  showCard(session.queue[0]);
+}
+
+function rateCard(known) {
+  const s = session;
+  if (!s || !s.queue.length) return;
+  const w = s.queue.shift();
+  if (known) s.known.push(w); else s.review.push(w);
+  s.seen++;
+  if (s.queue.length) {
+    updateSessionStats();
+    showCard(s.queue[0]);
+  } else {
+    endRound();
+  }
+}
+
+function endRound() {
+  const s = session;
+  updateSessionStats();
+  if (s.review.length) {
+    // Nouvelle manche avec uniquement les cartes ratées (mélangées)
+    s.queue = shuffle(s.review);
+    s.review = [];
+    s.round++;
+    updateSessionStats();
+    showCard(s.queue[0]);
+  } else {
+    // Session terminée : toutes les cartes acquises
+    $("rate-buttons").classList.add("hidden");
+    $("card").classList.add("hidden");
+    const res = $("session-result");
+    res.classList.remove("hidden");
+    res.innerHTML = "<h3>🎉 Bravo, session terminée !</h3>" +
+      "<p>Les " + s.total + " cartes ont toutes été acquises en " + s.round + " manche(s).<br>" +
+      "Nombre total de réponses : " + s.seen + ".</p>";
+    const btn = document.createElement("button");
+    btn.textContent = "Nouvelle session";
+    btn.addEventListener("click", () => { quitSession(); startSession(); });
+    res.appendChild(btn);
+  }
+}
+
+function quitSession() {
+  session = null;
+  $("session-bar").classList.add("hidden");
+  $("session-result").classList.add("hidden");
+  $("rate-buttons").classList.add("hidden");
+  $("card").classList.remove("hidden");
+  document.querySelectorAll(".free-only").forEach((el) => el.classList.remove("hidden"));
+  renderCard();
+}
+
+$("session-btn").addEventListener("click", startSession);
+$("session-quit").addEventListener("click", quitSession);
+$("rate-known").addEventListener("click", () => rateCard(true));
+$("rate-wrong").addEventListener("click", () => rateCard(false));
+
+// Raccourcis clavier pendant la session : ← à revoir, → acquise
+document.addEventListener("keydown", (e) => {
+  if (!session) return;
+  if (e.key === "ArrowLeft") rateCard(false);
+  else if (e.key === "ArrowRight") rateCard(true);
+});
 
 // ---------- Quiz ----------
 const QUIZ_LEN = 50;

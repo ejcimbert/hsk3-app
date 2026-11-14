@@ -47,6 +47,40 @@ main { flex: 1; max-width: 800px; width: 100%; margin: 0 auto; padding: 1.5rem 1
 }
 .controls button { cursor: pointer; }
 .controls button:hover { background: #f0f0f0; }
+.controls button.primary { background: #b02a30; color: #fff; border-color: #b02a30; }
+.controls button.primary:hover { background: #8e2226; }
+
+/* Session d'apprentissage */
+.session-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff3cd; border: 1px solid #e6c200; border-radius: 10px;
+  padding: .7rem 1rem; margin-bottom: 1rem; font-size: .95rem;
+}
+.session-bar button {
+  background: none; border: 1px solid #ccc; border-radius: 6px;
+  padding: .3rem .7rem; cursor: pointer; font-size: .9rem;
+}
+.rate-buttons {
+  display: flex; justify-content: center; gap: 1rem; margin-top: 1.2rem;
+}
+.rate {
+  flex: 0 1 220px; padding: .9rem; border: none; border-radius: 10px;
+  font-size: 1.1rem; cursor: pointer; color: #fff;
+  transition: transform .1s, filter .15s;
+}
+.rate:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.rate.known { background: #2e9e4f; }
+.rate.wrong { background: #d05353; }
+.session-result {
+  background: #fff; border-radius: 16px; padding: 1.5rem; text-align: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); margin-top: 1rem;
+}
+.session-result h3 { font-size: 1.3rem; margin-bottom: .6rem; }
+.session-result p { color: #555; margin-bottom: .5rem; }
+.session-result button {
+  margin-top: .8rem; padding: .6rem 1.2rem; border: none; border-radius: 8px;
+    background: #b02a30; color: #fff; cursor: pointer; font-size: 1rem;
+  }
 
 /* Flashcards */
 .card { perspective: 1000px; height: 300px; cursor: pointer; }
