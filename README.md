@@ -5,6 +5,7 @@ Trois applications web statiques pour réviser le vocabulaire des niveaux
 (汉语水平考试三级) :
 
 - **Fiches** : cartes mémoire retournables (hanzi → pinyin + traduction française), par chapitre, avec mode mélangé.
+- **Session d'apprentissage** : batch de 50 cartes ; chaque carte est triée ✓ Acquise ou ✗ À revoir (clic ou flèches ←/→). À la fin de la manche, les cartes ratées reviennent automatiquement, manche après manche, jusqu'à ce que les 50 cartes soient maîtrisées.
 - **Quiz** : QCM de 50 questions (trouver la traduction française du mot), avec score final. À la fin, on peut refaire un nouveau quiz ou rejouer uniquement les mots échoués.
 - **Liste de mots** : table complète du vocabulaire avec recherche (hanzi, pinyin ou français).
 

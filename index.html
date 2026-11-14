@@ -28,6 +28,12 @@
         <select id="chapter-select"></select>
       </label>
       <button id="shuffle-btn">Mélanger</button>
+      <button id="session-btn" class="primary">🎯 Session d'apprentissage</button>
+    </div>
+
+    <div id="session-bar" class="session-bar hidden">
+      <span id="session-stats"></span>
+      <button id="session-quit">✕ Quitter la session</button>
     </div>
     <div id="card" class="card">
       <div class="card-inner" id="card-inner">
@@ -44,11 +50,18 @@
         </div>
       </div>
     </div>
-    <div class="nav-buttons">
+    <div class="nav-buttons free-only">
       <button id="prev-card">← Précédent</button>
       <span id="card-counter"></span>
       <button id="next-card">Suivant →</button>
     </div>
+
+    <div class="rate-buttons hidden" id="rate-buttons">
+      <button id="rate-wrong" class="rate wrong">✗ À revoir</button>
+      <button id="rate-known" class="rate known">✓ Acquise</button>
+    </div>
+
+    <div id="session-result" class="session-result hidden"></div>
   </section>
 
   <section id="view-quiz" class="view">
